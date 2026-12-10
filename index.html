@@ -567,6 +567,7 @@ function scoreAll(inp) {
     const pv = x.p && cat[x.p];
     if (pv && pv.verdict === '부적격') { vv = '부적격 위험'; notes = [`카탈로그 '${pv.name}' 자격: ${pv.fails[0] || '부적격'}`].concat(notes); }
     else if (pv && pv.verdict === '신청 가능' && vv === '확인 필요') { vv = '신청 가능'; notes = [`카탈로그 '${pv.name}' 자격 충족`].concat(notes); }
+    else if (pv && pv.verdict === '확인 필요' && (pv.unknowns || []).some(u => u.startsWith('부업종'))) notes = [pv.unknowns.find(u => u.startsWith('부업종'))].concat(notes);   // 부업종으로만 맞는 업종 요건 — 무엇을 확인할지 근거에 표시 (2026-12-10)
     sc[i] = Math.max(0, Math.min(100, Math.round(fit * 100) + (pv && pv.verdict === '신청 가능' ? 15 : 0) - (vv === '부적격 위험' ? 40 : 0)));
     v[i] = vv; n[i] = reasons.concat(notes).slice(0, 4);
   });
@@ -1097,7 +1098,7 @@ function detail(x) {
       ${prog ? `<h3 style="margin-top:14px">연결된 지원사업: ${h(prog.name)}</h3>
         <dl class="kv"><dt>카탈로그 판정</dt><dd>${prog.verdict ? vTag(prog.verdict === '부적격' ? '부적격 위험' : prog.verdict) : '-'}</dd><dt>지원 내용</dt><dd>${h(prog.support)}</dd>
         <dt>운영</dt><dd>${prog.since ? `since ${prog.since} · ${h(prog.lg)} ${prog.yrs}년` : '-'}</dd>
-        ${prog.fails.length ? `<dt>사유</dt><dd>${prog.fails.map(h).join('<br>')}</dd>` : ''}${prog.prefers.length ? `<dt>우대</dt><dd>${prog.prefers.map(h).join('<br>')}</dd>` : ''}
+        ${prog.fails.length ? `<dt>사유</dt><dd>${prog.fails.map(h).join('<br>')}</dd>` : ''}${(prog.unknowns || []).length ? `<dt>확인할 점</dt><dd>${prog.unknowns.map(h).join('<br>')}</dd>` : ''}${prog.prefers.length ? `<dt>우대</dt><dd>${prog.prefers.map(h).join('<br>')}</dd>` : ''}
         <dt>준비 서류</dt><dd>${prog.prepare.map(h).join(', ')}</dd></dl>` : '<p class="muted small">카탈로그 42개 사업과 연결되지 않은 공고입니다 (행사·교육·입주 모집 등).</p>'}
 `;
   } else if (S.ptab === 'an') {
